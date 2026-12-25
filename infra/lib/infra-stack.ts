@@ -5,12 +5,15 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as ssm from 'aws-cdk-lib/aws-ssm';
 
 export class InfraStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    const DEVICE_TOKEN = 'eGQuj4deQtWirYJokaZFA8:APA91bFcNYA-NkQ-h45PV7kEZpnxWNwma82YkLSwLisEgONDD95jgNXXQL0DXoOGP7u-FldMKmVOAKU4PN9zHcWBKfaOwz8nNKIPwRSR2ZiOpkdcQ9FVq74';
+    // Test/backup FCM device token, read from SSM Parameter Store at deploy time
+    // (create /pulseops/test-device-token as a String parameter before deploying).
+    const DEVICE_TOKEN = ssm.StringParameter.valueForStringParameter(this, '/pulseops/test-device-token');
 
     // DynamoDB table - incidents
     const table = new dynamodb.Table(this, 'IncidentsTable', {
